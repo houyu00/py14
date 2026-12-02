@@ -39,6 +39,15 @@ flutter build apk --release \
 签名：`flutter build apk` 默认用 debug 签名。发布版按官方文档生成 keystore，写 `android/key.properties`
 并在 `android/app/build.gradle` 的 `signingConfigs` 里引用。
 
+## 1.5 视频深链（B 站 App）
+
+每天任务在 `backend/app/preset.py` 里配置 `episode_url(page)`，形如 `https://www.bilibili.com/video/BV1qW4y1a7fU?p=105`。
+App 端 `app/lib/core/video_launcher.dart` 会把它转成 `bilibili://video/BV1qW4y1a7fU?page=105` 拉起哔哩哔哩。
+
+注意：B 站 App 认的参数名是 **`page`**，网页版才是 `p`；写错会停在上次看的集数。
+
+换课程只改 `COURSE_BVID` 和每条的 `video_start_page`，重启后端即可，App 不用重新打包。
+
 ## 2. Windows 客户端
 
 ```bash
