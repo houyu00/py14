@@ -77,10 +77,11 @@ jobs:
           retention-days: 30
 
   windows:
-    continue-on-error: true
     name: 出 Windows 包
     needs: analyze
-    runs-on: windows-latest
+    # windows-latest 已切到「windows-2025-vs2026」，只有 VS2026，Flutter 3.35 的检测会挑到 VS2019 生成器而失败；
+    # 固定用 windows-2022（VS2022 + C++ 桌面工作负载）最稳。
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
