@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/data/
+backend/.env
+
+# Flutter
+app/.dart_tool/
+app/build/
+app/.flutter-plugins*
+app/pubspec.lock
+app/android/
+app/windows/
+app/ios/
+app/macos/
+app/linux/
+app/web/

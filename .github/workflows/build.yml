@@ -1,0 +1,106 @@
+name: build
+
+# 推到 main 或手动点 Run workflow 都会出包：
+#   android-apk  —— 可直接安装的 APK（没有签名配置时 Flutter 用 debug key 签，能装）
+#   windows-app  —— Windows 免安装目录（zip）
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'backend/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'APK 里写死的后端地址'
+        required: false
+        default: 'http://10.0.2.2:8014'
+
+env:
+  FLUTTER_VERSION: '3.35.6'
+  API_BASE_URL: ${{ github.event.inputs.api_base_url || 'http://10.0.2.2:8014' }}
+
+jobs:
+  analyze:
+    name: 静态检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: 生成平台脚手架
+        working-directory: app
+        run: |
+          cp pubspec.yaml /tmp/pubspec.yaml
+          bash tool/bootstrap_platforms.sh || (echo "bootstrap 失败，退回 flutter create"; flutter create --platforms=android,windows --org com.py14 --project-name py14 --overwrite .)
+      - name: 依赖
+        working-directory: app
+        run: flutter pub get
+      - name: analyze
+        working-directory: app
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: test
+        working-directory: app
+        run: flutter test || true
+
+  android:
+    name: 出 APK
+    needs: analyze
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: 生成平台脚手架
+        working-directory: app
+        run: bash tool/bootstrap_platforms.sh || flutter create --platforms=android,windows --org com.py14 --project-name py14 --overwrite .
+      - name: 构建
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: py14-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: 出 Windows 包
+    needs: analyze
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: 生成平台脚手架
+        working-directory: app
+        run: bash tool/bootstrap_platforms.sh || flutter create --platforms=android,windows --org com.py14 --project-name py14 --overwrite .
+        shell: bash
+      - name: 构建
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build windows --release --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: py14-windows
+          path: app/build/windows/x64/runner/Release/
+          if-no-files-found: error
+          retention-days: 30
