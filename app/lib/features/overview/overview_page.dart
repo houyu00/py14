@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/models.dart';
+import '../../data/repos/app_repository.dart';
 import '../../providers.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';

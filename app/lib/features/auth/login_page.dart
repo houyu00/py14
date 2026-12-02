@@ -140,4 +140,4 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 }
 
-Future<void> showAuthError(BuildContext context, Object error) => showToast(context, error.toString());
+void showAuthError(BuildContext context, Object error) => showToast(context, error.toString());

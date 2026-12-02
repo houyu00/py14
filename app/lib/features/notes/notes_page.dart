@@ -589,9 +589,9 @@ class _NoteEditorSheetState extends ConsumerState<_NoteEditorSheet> {
     try {
       final repo = ref.read(repositoryProvider);
       if (widget.note == null) {
-        await repo.createNote(dayIndex: _day, content: text);
+        await repo.createNote(_day, text);
       } else {
-        await repo.updateNote(widget.note!.id, dayIndex: _day, content: text);
+        await repo.updateNote(widget.note!.id, text, dayIndex: _day);
       }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {

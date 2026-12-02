@@ -106,7 +106,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       showToast(context, '打卡完成，${minutes} 分钟');
     } catch (e) {
       if (!mounted) return;
-      showNetworkToast(context, e);
+      showNetworkToast(context);
     }
   }
 
@@ -132,7 +132,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       showToast(context, '已撤销');
     } catch (e) {
       if (!mounted) return;
-      showNetworkToast(context, e);
+      showNetworkToast(context);
     }
   }
 
@@ -426,35 +426,31 @@ class _TodaySkeleton extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
       children: [
-        const DelayedSkeleton(
-          child: SizedBox(
-            width: 120,
-            height: 34,
-            child: SkeletonBox(),
-          ),
+        const SizedBox(
+          width: 120,
+          height: 34,
+          child: SkeletonBox(),
         ),
         const SizedBox(height: 22),
-        DelayedSkeleton(
-          child: Container(
-            height: 300,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(AppTheme.radius),
-            ),
-            child: const Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SkeletonBox(height: 18, width: 90),
-                  SizedBox(height: 18),
-                  SkeletonBox(height: 26),
-                  SizedBox(height: 10),
-                  SkeletonBox(height: 26, width: 200),
-                  Spacer(),
-                  SkeletonBox(height: 50),
-                ],
-              ),
+        Container(
+          height: 300,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+          ),
+          child: const Padding(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(height: 18, width: 90),
+                SizedBox(height: 18),
+                SkeletonBox(height: 26),
+                SizedBox(height: 10),
+                SkeletonBox(height: 26, width: 200),
+                Spacer(),
+                SkeletonBox(height: 50),
+              ],
             ),
           ),
         ),
