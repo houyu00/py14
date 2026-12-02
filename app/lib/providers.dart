@@ -94,9 +94,17 @@ final offlineControllerProvider = Provider<OfflineController>((ref) {
   return c;
 });
 
+/// 服务器地址：优先用「设置」里保存的，否则用编译期/平台默认值。
+final apiBaseProvider = StateProvider<String>((ref) {
+  final store = ref.watch(sessionStoreProvider);
+  final saved = store.apiBase;
+  return (saved == null || saved.isEmpty) ? Env.apiBaseUrl : saved;
+});
+
 final apiClientProvider = Provider<ApiClient>((ref) {
   final session = ref.watch(sessionProvider);
-  return ApiClient(baseUrl: Env.apiBaseUrl)..token = session.token;
+  final base = ref.watch(apiBaseProvider);
+  return ApiClient(baseUrl: base)..token = session.token;
 });
 
 final repositoryProvider = Provider<AppRepository>((ref) {

@@ -10,7 +10,8 @@ class Env {
 
   static String get apiBaseUrl {
     if (_override.isNotEmpty) return _override.replaceAll(RegExp(r'/$'), '');
-    if (!kIsWeb && Platform.isAndroid) return 'http://10.0.2.2:8014';
+    // 安卓默认连本机 8014（后端就跑在这台手机上）；连电脑时在「设置 → 服务器地址」改。
+    if (!kIsWeb && Platform.isAndroid) return 'http://127.0.0.1:8014';
     return 'http://127.0.0.1:8014';
   }
 }

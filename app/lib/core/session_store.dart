@@ -12,6 +12,7 @@ class SessionStore {
   static const _kReminderOn = 'reminder.on';
   static const _kReminderHour = 'reminder.hour';
   static const _kReminderMinute = 'reminder.minute';
+  static const _kApiBase = 'net.api_base';
 
   static Future<SessionStore> load() async => SessionStore._(await SharedPreferences.getInstance());
 
@@ -33,6 +34,10 @@ class SessionStore {
 
   String get themeMode => _prefs.getString(_kTheme) ?? 'system';
   Future<void> setThemeMode(String mode) => _prefs.setString(_kTheme, mode);
+
+  String? get apiBase => _prefs.getString(_kApiBase);
+  Future<void> setApiBase(String url) => _prefs.setString(_kApiBase, url);
+  Future<void> clearApiBase() => _prefs.remove(_kApiBase);
 
   bool get reminderEnabled => _prefs.getBool(_kReminderOn) ?? true;
   int get reminderHour => _prefs.getInt(_kReminderHour) ?? 20;

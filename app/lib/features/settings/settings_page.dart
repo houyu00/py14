@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/env.dart';
 import '../../core/notification_service.dart';
 import '../../providers.dart';
 import '../../theme/app_theme.dart';
@@ -54,6 +55,21 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        const _SectionLabel('服务器'),
+        Card(
+          child: ListTile(
+            title: const Text('后端地址'),
+            subtitle: Text(
+              ref.watch(apiBaseProvider),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: const Icon(Icons.edit_outlined, size: 20),
+            onTap: () => _editBase(context, ref),
           ),
         ),
         const SizedBox(height: 20),
@@ -282,4 +298,53 @@ class _ThemeChip extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _editBase(BuildContext context, WidgetRef ref) async {
+  final store = ref.read(sessionStoreProvider);
+  final ctrl = TextEditingController(text: ref.read(apiBaseProvider));
+  final url = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('后端地址'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: ctrl,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            decoration: const InputDecoration(hintText: 'http://192.168.1.10:8014'),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '后端跑在这台手机上就填 http://127.0.0.1:8014；\n跑在电脑上就填电脑的局域网 IP，手机和电脑连同一个 WiFi。',
+            style: Theme.of(ctx).textTheme.bodySmall,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('取消')),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+          child: const Text('保存'),
+        ),
+      ],
+    ),
+  );
+  if (url == null) return;
+  var clean = url.replaceAll(RegExp(r'/+$'), '');
+  if (clean.isEmpty) {
+    await store.clearApiBase();
+    ref.read(apiBaseProvider.notifier).state = Env.apiBaseUrl;
+  } else {
+    if (!clean.startsWith('http://') && !clean.startsWith('https://')) clean = 'http://$clean';
+    await store.setApiBase(clean);
+    ref.read(apiBaseProvider.notifier).state = clean;
+  }
+  ref.invalidate(todayControllerProvider);
+  ref.invalidate(overviewProvider);
+  ref.invalidate(statsProvider);
+  if (context.mounted) showToast(context, '地址已更新，重新拉取数据');
 }

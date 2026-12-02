@@ -29,7 +29,7 @@ echo "== 2/4 补丁：AndroidManifest（网络、通知、震动） =="
 python3 - <<'PY'
 import re, pathlib
 p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
-s = p.read_text()
+s = p.read_text(encoding="utf-8")
 perms = [
     '<uses-permission android:name="android.permission.INTERNET"/>',
     '<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>',
@@ -40,9 +40,11 @@ block = "\n".join(perms)
 if "POST_NOTIFICATIONS" not in s:
     s = s.replace("<manifest", "<manifest", 1)
     s = re.sub(r"(<manifest[^>]*>\s*)", r"\1\n    " + block.replace("\n", "\n    ") + "\n", s, count=1)
+if 'usesCleartextTraffic' not in s:
+    s = s.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
 if 'android:label="py14"' in s:
     s = s.replace('android:label="py14"', 'android:label="Python 两周打卡"', 1)
-p.write_text(s)
+p.write_text(s, encoding="utf-8")
 print("  AndroidManifest.xml ok")
 PY
 
@@ -51,7 +53,7 @@ python3 - <<'PY'
 import pathlib, re
 
 def patch_gradle_kts(p: pathlib.Path):
-    s = p.read_text()
+    s = p.read_text(encoding="utf-8")
     if "isCoreLibraryDesugaringEnabled" not in s:
         s = s.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
     # minSdk
@@ -62,7 +64,7 @@ def patch_gradle_kts(p: pathlib.Path):
             s = re.sub(r"^dependencies\s*\{", "dependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")", s, count=1, flags=re.M)
         else:
             s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
-    p.write_text(s)
+    p.write_text(s, encoding="utf-8")
     print("  patched", p)
 
 kts = pathlib.Path("android/app/build.gradle.kts")
@@ -80,10 +82,10 @@ python3 - <<'PY'
 import pathlib, re
 p = pathlib.Path("windows/runner/main.cpp")
 if p.exists():
-    s = p.read_text()
+    s = p.read_text(encoding="utf-8")
     s = re.sub(r"Win32Window::Size size\([^)]*\)", "Win32Window::Size size(980, 720)", s, count=1)
     s = re.sub(r'window\.Create\(L"[^"]*"', 'window.Create(L"Python 两周学习打卡"', s, count=1)
-    p.write_text(s)
+    p.write_text(s, encoding="utf-8")
     print("  windows/runner/main.cpp ok")
 PY
 
