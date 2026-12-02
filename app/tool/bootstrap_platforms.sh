@@ -14,8 +14,16 @@ if ! command -v flutter >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "== 1/4 flutter create --platforms=android,windows =="
-flutter create --platforms=android,windows --org "$ORG" --project-name "$APP_NAME" --overwrite .
+echo "== 1/4 在临时目录生成平台脚手架（绝不覆盖 lib/ 与 pubspec.yaml） =="
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+flutter create --platforms=android,windows --org "$ORG" --project-name "$APP_NAME" "$TMP/$APP_NAME" >/dev/null
+for d in android windows; do
+  rm -rf "./$d"
+  cp -R "$TMP/$APP_NAME/$d" "./$d"
+done
+[ -f "$TMP/$APP_NAME/.metadata" ] && cp "$TMP/$APP_NAME/.metadata" ./.metadata
+echo "  android/ windows/ 已生成（lib/、pubspec.yaml 保持原样）"
 
 echo "== 2/4 补丁：AndroidManifest（网络、通知、震动） =="
 python3 - <<'PY'

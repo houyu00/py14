@@ -35,7 +35,6 @@ jobs:
       - name: 生成平台脚手架
         working-directory: app
         run: |
-          cp pubspec.yaml /tmp/pubspec.yaml
           bash tool/bootstrap_platforms.sh || (echo "bootstrap 失败，退回 flutter create"; flutter create --platforms=android,windows --org com.py14 --project-name py14 --overwrite .)
       - name: 依赖
         working-directory: app

@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/models/models.dart';
-import '../data/remote/api_client.dart';
 
 class OfflineController extends ChangeNotifier {
   bool _offline = false;
