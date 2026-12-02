@@ -67,6 +67,50 @@ def patch_gradle_kts(p: pathlib.Path):
     p.write_text(s, encoding="utf-8")
     print("  patched", p)
 
+# 用仓库里的固定 keystore 签名，保证每次 CI 出的 APK 能覆盖安装
+import shutil
+sign_dir = pathlib.Path("signing")
+ks = sign_dir / "py14.jks"
+props = pathlib.Path("android/key.properties")
+if ks.exists():
+    shutil.copy(ks, pathlib.Path("android/app/py14.jks"))
+    props.write_text(
+        "storePassword=py14sign2026\n"
+        "keyPassword=py14sign2026\n"
+        "keyAlias=py14\n"
+        "storeFile=py14.jks\n",
+        encoding="utf-8",
+    )
+    print("  signing config: android/app/py14.jks")
+
+def add_release_signing(path: pathlib.Path) -> None:
+    s = path.read_text(encoding="utf-8")
+    if 'create("release")' in s or "signingConfigs {" in s:
+        return
+    if path.suffix == ".kts":
+        s = s.replace(
+            "    buildTypes {",
+            '''    signingConfigs {
+        create("release") {
+            storeFile = file("py14.jks")
+            storePassword = "py14sign2026"
+            keyAlias = "py14"
+            keyPassword = "py14sign2026"
+        }
+    }
+    buildTypes {''',
+            1,
+        )
+        s = s.replace("            signingConfig = signingConfigs.getByName(\"debug\")",
+                      "            signingConfig = signingConfigs.getByName(\"release\")")
+    path.write_text(s, encoding="utf-8")
+    print("  patched signing:", path)
+
+for candidate in ("android/app/build.gradle.kts", "android/app/build.gradle"):
+    if pathlib.Path(candidate).exists():
+        add_release_signing(pathlib.Path(candidate))
+        break
+
 kts = pathlib.Path("android/app/build.gradle.kts")
 groovy = pathlib.Path("android/app/build.gradle")
 if kts.exists():
