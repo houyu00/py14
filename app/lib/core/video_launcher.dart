@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../widgets/common.dart';
 
 /// 把 B 站网页链接转成 App 深链：
-/// https://www.bilibili.com/video/BV1qW4y1a7fU?p=93  →  bilibili://video/BV1qW4y1a7fU?p=93
+/// https://www.bilibili.com/video/BV1qW4y1a7fU?p=93  →  bilibili://video/BV1qW4y1a7fU?page=93
 String? bilibiliAppUrl(String webUrl) {
   final uri = Uri.tryParse(webUrl);
   if (uri == null) return null;
@@ -14,8 +14,9 @@ String? bilibiliAppUrl(String webUrl) {
   if (i < 0 || i + 1 >= seg.length) return null;
   final bvid = seg[i + 1];
   if (!bvid.startsWith('BV')) return null;
+  // 注意：B 站 App 认的是 page，不是网页的 p（实测 ?p=93 会被忽略）
   final page = uri.queryParameters['p'];
-  final query = (page == null || page.isEmpty) ? '' : '?p=$page';
+  final query = (page == null || page.isEmpty) ? '' : '?page=$page';
   return 'bilibili://video/$bvid$query';
 }
 
