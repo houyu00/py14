@@ -61,6 +61,7 @@ class Task(Base):
     duration_min: Mapped[int] = mapped_column(Integer, default=60)
     skip_note: Mapped[str] = mapped_column(String(300), default="")
     video_keyword: Mapped[str] = mapped_column(String(200), default="")
+    video_url: Mapped[str] = mapped_column(String(300), default="")
 
     plan: Mapped[Plan] = relationship(back_populates="tasks")
     checkin: Mapped["Checkin | None"] = relationship(back_populates="task", uselist=False)

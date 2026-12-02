@@ -21,7 +21,8 @@ def create_plan_with_tasks(db: Session, user: User) -> Plan:
     db.add(plan)
     db.flush()
     for item in PRESET_TASKS:
-        db.add(Task(plan_id=plan.id, **item))
+        fields = {k: v for k, v in item.items() if k != "video_start_page"}
+        db.add(Task(plan_id=plan.id, **fields))
     return plan
 
 

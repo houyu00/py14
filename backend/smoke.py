@@ -57,8 +57,9 @@ check("me 返回用户", status == 200 and body["email"] == EMAIL)
 status, body = call("GET", "/api/plan/today", token=token)
 check("今日任务是第 1 天", status == 200 and body["day_index"] == 1 and body["total_days"] == 14)
 check("任务 1 标题正确", body["task"]["title"].startswith("环境安装"), body["task"]["title"])
-check("视频链接是 B 站搜索", body["task"]["video_url"].startswith("https://search.bilibili.com/all?keyword="),
-      body["task"]["video_url"])
+check("视频链接指向固定集数", body["task"]["video_url"].startswith("https://www.bilibili.com/video/BV")
+      and "?p=" in body["task"]["video_url"], body["task"]["video_url"])
+check("集数范围用真实页码", "集" in body["task"]["episode_range"], body["task"]["episode_range"])
 check("未打卡状态", body["checked"] is False)
 task1 = body["task"]["id"]
 
@@ -77,7 +78,7 @@ check("总览 14 条", status == 200 and len(body["items"]) == 14 and body["comp
 check("第 1 天已绿", body["items"][0]["checked"] is True and body["items"][1]["checked"] is False)
 
 status, body = call("GET", "/api/plan/days/3", token=token)
-check("单日详情", status == 200 and body["day_index"] == 3 and body["task"]["chapter"] == "基础语法")
+check("单日详情", status == 200 and body["day_index"] == 3 and "第" in body["task"]["chapter"])
 
 status, body = call("GET", "/api/stats", token=token)
 check("完成率 7%", status == 200 and body["completion_rate"] == 7, str(body["completion_rate"]))

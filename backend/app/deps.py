@@ -70,7 +70,7 @@ def task_out(task: Task) -> TaskOut:
         duration_min=task.duration_min,
         skip_note=task.skip_note,
         video_keyword=task.video_keyword,
-        video_url=bilibili_url(task.video_keyword),
+        video_url=(task.video_url or "").strip() or bilibili_url(task.video_keyword),
     )
 
 
