@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/video_launcher.dart';
 import '../../data/models/models.dart';
 import '../../data/repos/app_repository.dart';
 import '../../providers.dart';
@@ -308,11 +308,7 @@ class _DaySheet extends StatelessWidget {
               width: double.infinity,
               height: 48,
               child: OutlinedButton.icon(
-                onPressed: () async {
-                  final uri = Uri.tryParse(task.videoUrl);
-                  if (uri == null) return;
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                },
+                onPressed: () => openVideo(context, task.videoUrl),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.pine,
                   side: BorderSide(color: AppColors.pine.withValues(alpha: .4)),

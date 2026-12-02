@@ -3,8 +3,8 @@ import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/video_launcher.dart';
 import '../../data/models/models.dart';
 import '../../providers.dart';
 import '../../theme/app_theme.dart';
@@ -137,13 +137,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   Future<void> _openVideo(Today today) async {
-    final uri = Uri.tryParse(today.task.videoUrl);
-    if (uri == null) {
-      showToast(context, '没有可用的视频链接');
-      return;
-    }
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && mounted) showToast(context, '打不开浏览器，链接已复制不了');
+    await openVideo(context, today.task.videoUrl);
   }
 
   @override
