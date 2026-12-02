@@ -50,6 +50,10 @@ App 端 `app/lib/core/video_launcher.dart` 会把它转成 `bilibili://video/BV1
 
 ## 2. Windows 客户端
 
+> **CI 出包注意**：GitHub 的 `windows-latest` 已切到只带 Visual Studio 2026 的镜像，
+> Flutter 3.35 检测不到会退回 VS2019 生成器而报 `could not find any instance of Visual Studio`。
+> 工作流里已固定 `runs-on: windows-2022`。
+
 ```bash
 flutter build windows --release \
   --dart-define=API_BASE_URL=https://py14.example.com
